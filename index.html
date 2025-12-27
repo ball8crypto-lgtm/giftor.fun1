@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giftor - AI-Powered Fee Distribution</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --orange: #FF6B35;
+            --dark: #1a1a1a;
+            --light: #ffffff;
+            --gray: #888;
+            --accent: #FFB399;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, #FF6B35 0%, #FF8555 100%);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .logo {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 2rem;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.3));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .btn {
+            background: white;
+            color: var(--orange);
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Syne', sans-serif;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            color: var(--dark);
+            padding: 3rem;
+            border-radius: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--orange);
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        .input-group label {
+            display: block;
+            text-align: left;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            transition: border 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--orange);
+        }
+
+        /* Success Screen */
+        .success-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .success-screen.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .checkmark {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #4CAF50;
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from { 
+                transform: scale(0);
+            }
+            to { 
+                transform: scale(1);
+            }
+        }
+
+        .checkmark::after {
+            content: "✓";
+            color: white;
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .success-screen h2 {
+            color: var(--orange);
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .wallet-address {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            word-break: break-all;
+            margin-bottom: 2rem;
+            color: var(--gray);
+        }
+
+        /* Token Selection */
+        .token-selection {
+            display: none;
+        }
+
+        .token-selection.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .token-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            margin: 2rem 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .token-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .token-icon {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            flex-shrink: 0;
+        }
+
+        .token-info {
+            text-align: left;
+            flex-grow: 1;
+        }
+
+        .token-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .token-ca {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            word-break: break-all;
+        }
+
+        /* Working Screen */
+        .working-screen {
+            display: none;
+        }
+
+        .working-screen.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(255, 107, 53, 0.2);
+            border-top-color: var(--orange);
+            border-radius: 50%;
+            margin: 0 auto 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .working-screen h2 {
+            color: var(--orange);
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .holder-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--orange);
+            margin-top: 1rem;
+        }
+
+        .status-messages {
+            margin-top: 2rem;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .status-message {
+            padding: 0.8rem;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--dark);
+            opacity: 0;
+            animation: slideInLeft 0.3s ease forwards;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .demo-label {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-label">CONCEPT DEMO</div>
+    
+    <div class="container">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='80' r='50' fill='white'/%3E%3Ccircle cx='75' cy='70' r='8' fill='%23FF6B35'/%3E%3Ccircle cx='125' cy='70' r='8' fill='%23FF6B35'/%3E%3Cpath d='M 80 90 Q 100 100 120 90' stroke='%23FF6B35' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M 50 120 Q 60 140 70 160 Q 80 180 100 180 Q 120 180 130 160 Q 140 140 150 120' fill='white'/%3E%3C/svg%3E" alt="Giftor Logo" class="logo">
+        
+        <h1>GIFTOR</h1>
+        <p class="tagline">AI-Powered Fee Distribution for Pump.fun Tokens</p>
+        
+        <button class="btn" onclick="showConnectModal()">Connect Wallet</button>
+    </div>
+
+    <!-- Connect Wallet Modal -->
+    <div class="modal" id="connectModal">
+        <div class="modal-content">
+            <div id="connectForm">
+                <h2>Connect Wallet</h2>
+                <div class="input-group">
+                    <label>Developer Wallet Private Key</label>
+                    <input type="text" id="privateKey" placeholder="Enter private key for demo..." value="">
+                </div>
+                <button class="btn" onclick="connectWallet()">Connect</button>
+            </div>
+
+            <div class="success-screen" id="successScreen">
+                <div class="checkmark"></div>
+                <h2>Successfully Connected!</h2>
+                <div class="wallet-address">7x9K...mP4q (Demo Wallet)</div>
+                <button class="btn" onclick="showTokenSelection()">Continue</button>
+            </div>
+
+            <div class="token-selection" id="tokenSelection">
+                <h2>Select Token to Distribute</h2>
+                <div class="token-card" onclick="startDistribution()">
+                    <div class="token-icon">🎁</div>
+                    <div class="token-info">
+                        <div class="token-name">DEMO TOKEN</div>
+                        <div class="token-ca">DemoCA...xyz123</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="working-screen" id="workingScreen">
+                <div class="spinner"></div>
+                <h2>Giftor Working...</h2>
+                <p>Distributing creator fees amongst</p>
+                <div class="holder-count">247 holders</div>
+                <div class="status-messages" id="statusMessages"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showConnectModal() {
+            document.getElementById('connectModal').classList.add('show');
+        }
+
+        function connectWallet() {
+            const privateKey = document.getElementById('privateKey').value;
+            
+            // Simulate connection
+            document.getElementById('connectForm').style.display = 'none';
+            document.getElementById('successScreen').classList.add('show');
+        }
+
+        function showTokenSelection() {
+            document.getElementById('successScreen').classList.remove('show');
+            document.getElementById('tokenSelection').classList.add('show');
+        }
+
+        function startDistribution() {
+            document.getElementById('tokenSelection').classList.remove('show');
+            document.getElementById('workingScreen').classList.add('show');
+            
+            // Simulate status messages
+            const messages = [
+                "Analyzing holder distribution...",
+                "Calculating fee splits...",
+                "Preparing 247 transactions...",
+                "Distributing to holder 1/247...",
+                "Distributing to holder 50/247...",
+                "Distributing to holder 100/247...",
+                "Distributing to holder 150/247...",
+                "Distributing to holder 200/247...",
+                "Distributing to holder 247/247...",
+                "✓ Distribution complete!"
+            ];
+            
+            let index = 0;
+            const interval = setInterval(() => {
+                if (index < messages.length) {
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = 'status-message';
+                    msgDiv.textContent = messages[index];
+                    document.getElementById('statusMessages').appendChild(msgDiv);
+                    
+                    // Auto scroll to bottom
+                    document.getElementById('statusMessages').scrollTop = document.getElementById('statusMessages').scrollHeight;
+                    
+                    index++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 1500);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('connectModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
